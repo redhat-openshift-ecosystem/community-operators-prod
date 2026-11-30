@@ -1,0 +1,548 @@
+---
+defaultChannel: alpha
+name: dx-delivery-operator
+schema: olm.package
+---
+entries:
+- name: dx-delivery-operator.v0.17.0
+name: alpha
+package: dx-delivery-operator
+schema: olm.channel
+---
+image: quay.io/community-operator-pipeline-prod/dx-delivery-operator:0.17.0
+name: dx-delivery-operator.v0.17.0
+package: dx-delivery-operator
+properties:
+- type: olm.gvk
+  value:
+    group: dx.europesip.com
+    kind: DXConnection
+    version: v1alpha1
+- type: olm.gvk
+  value:
+    group: dx.europesip.com
+    kind: DXDamCollection
+    version: v1alpha1
+- type: olm.gvk
+  value:
+    group: dx.europesip.com
+    kind: DXDatabase
+    version: v1alpha1
+- type: olm.gvk
+  value:
+    group: dx.europesip.com
+    kind: DXExport
+    version: v1alpha1
+- type: olm.gvk
+  value:
+    group: dx.europesip.com
+    kind: DXJavaExtension
+    version: v1alpha1
+- type: olm.gvk
+  value:
+    group: dx.europesip.com
+    kind: DXPage
+    version: v1alpha1
+- type: olm.gvk
+  value:
+    group: dx.europesip.com
+    kind: DXScriptApplication
+    version: v1alpha1
+- type: olm.gvk
+  value:
+    group: dx.europesip.com
+    kind: DXTheme
+    version: v1alpha1
+- type: olm.gvk
+  value:
+    group: dx.europesip.com
+    kind: DXWCMAdminTask
+    version: v1alpha1
+- type: olm.gvk
+  value:
+    group: dx.europesip.com
+    kind: DXWCMLibraryExport
+    version: v1alpha1
+- type: olm.gvk
+  value:
+    group: dx.europesip.com
+    kind: DXWCMLibraryImport
+    version: v1alpha1
+- type: olm.gvk
+  value:
+    group: dx.europesip.com
+    kind: DXXMLAccess
+    version: v1alpha1
+- type: olm.package
+  value:
+    packageName: dx-delivery-operator
+    version: 0.17.0
+- type: olm.csv.metadata
+  value:
+    annotations:
+      alm-examples: |-
+        [
+          {
+            "apiVersion": "dx.europesip.com/v1alpha1",
+            "kind": "DXConnection",
+            "metadata": {
+              "name": "dx"
+            },
+            "spec": {
+              "url": "https://dx.example.com",
+              "portalCredentialsSecret": {
+                "name": "dx-admin"
+              }
+            }
+          },
+          {
+            "apiVersion": "dx.europesip.com/v1alpha1",
+            "kind": "DXScriptApplication",
+            "metadata": {
+              "name": "time-off"
+            },
+            "spec": {
+              "connectionRef": {
+                "name": "dx"
+              },
+              "source": {
+                "image": {
+                  "ref": "ghcr.io/acme/time-off:2.3.0",
+                  "path": "/app"
+                }
+              },
+              "wcm": {
+                "title": "Time off"
+              }
+            }
+          },
+          {
+            "apiVersion": "dx.europesip.com/v1alpha1",
+            "kind": "DXPage",
+            "metadata": {
+              "name": "dxop-hello"
+            },
+            "spec": {
+              "connectionRef": {
+                "name": "dx"
+              },
+              "titles": {
+                "en": "DXOP Hello",
+                "es": "DXOP Hola"
+              },
+              "applications": [
+                {
+                  "name": "dxop-hello"
+                }
+              ]
+            }
+          },
+          {
+            "apiVersion": "dx.europesip.com/v1alpha1",
+            "kind": "DXDamCollection",
+            "metadata": {
+              "name": "dxop-brand"
+            },
+            "spec": {
+              "connectionRef": {
+                "name": "dx"
+              },
+              "description": "Images of the DXOP samples (managed by the DX Delivery Operator)",
+              "source": {
+                "configMap": {
+                  "name": "brand-files"
+                }
+              },
+              "access": {
+                "anonymous": true
+              }
+            }
+          },
+          {
+            "apiVersion": "dx.europesip.com/v1alpha1",
+            "kind": "DXDatabase",
+            "metadata": {
+              "name": "dxop-visits"
+            },
+            "spec": {
+              "engine": "PostgreSQL",
+              "host": "dx-pg-rw.dx-shared.svc.cluster.local",
+              "dbAdminCredentialsSecret": {
+                "name": "dx-pg-superuser"
+              },
+              "dbAdminCredentialsSecretNamespace": "dx-shared",
+              "database": "dxop_visits",
+              "outputSecretName": "dxop-visits-db"
+            }
+          },
+          {
+            "apiVersion": "dx.europesip.com/v1alpha1",
+            "kind": "DXTheme",
+            "metadata": {
+              "name": "europesip"
+            },
+            "spec": {
+              "connectionRef": {
+                "name": "dx"
+              },
+              "uniqueName": "europesip.theme.sample",
+              "titles": {
+                "en": "EUROPESIP",
+                "es": "EUROPESIP"
+              },
+              "description": "EUROPESIP sample theme",
+              "base": {
+                "copyFiles": false
+              },
+              "source": {
+                "url": {
+                  "url": "https://github.com/europesip/hcl-dx-theme-sample/releases/download/v1.0.0/europesip-theme-1.0.0.tar.gz",
+                  "sha256": "bcb2aaec16f7b7ded4562049d75e2969957c3de4d0262ef9a2ba47459d9ed0c9"
+                }
+              },
+              "profile": "profiles/profile_europesip.json",
+              "layout": "layout-templates/1Column",
+              "deletionPolicy": "Delete"
+            }
+          },
+          {
+            "apiVersion": "dx.europesip.com/v1alpha1",
+            "kind": "DXWCMLibraryImport",
+            "metadata": {
+              "name": "acme-libraries"
+            },
+            "spec": {
+              "connectionRef": {
+                "name": "dx"
+              },
+              "source": {
+                "image": {
+                  "ref": "registry.example.com/dx-wcm/acme:2026-11-17",
+                  "pullSecrets": [
+                    {
+                      "name": "registry-credentials"
+                    }
+                  ]
+                }
+              },
+              "virtualPortal": {
+                "context": "acme",
+                "create": false
+              },
+              "libraries": {
+                "excludeHCLDefaults": true
+              },
+              "overwrite": false,
+              "portalSiteLibraryOverwrite": false,
+              "access": [
+                {
+                  "dn": "cn=dxadmins,ou=groups,dc=example,dc=com",
+                  "type": "group",
+                  "role": "Administrator"
+                }
+              ],
+              "dryRun": true
+            }
+          },
+          {
+            "apiVersion": "dx.europesip.com/v1alpha1",
+            "kind": "DXXMLAccess",
+            "metadata": {
+              "name": "export-url-mappings"
+            },
+            "spec": {
+              "connectionRef": {
+                "name": "dx"
+              },
+              "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<request xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"PortalConfig_8.5.0.xsd\" type=\"export\">\n  <portal action=\"locate\">\n    <url-mapping-context action=\"export\" objectid=\"*\"/>\n  </portal>\n</request>\n",
+              "output": {
+                "configMap": {
+                  "name": "url-mappings-export"
+                }
+              }
+            }
+          },
+          {
+            "apiVersion": "dx.europesip.com/v1alpha1",
+            "kind": "DXWCMLibraryExport",
+            "metadata": {
+              "name": "acme-libraries-export"
+            },
+            "spec": {
+              "connectionRef": {
+                "name": "dx"
+              },
+              "libraries": [
+                "Acme Content",
+                "Acme Design"
+              ],
+              "destination": {
+                "image": "registry.example.com/dx-artifacts/wcm/acme-20261119:1",
+                "pushSecrets": [
+                  {
+                    "name": "registry-credentials"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "apiVersion": "dx.europesip.com/v1alpha1",
+            "kind": "DXExport",
+            "metadata": {
+              "name": "acme-site-export",
+              "annotations": {
+                "dx.europesip.com/reason": "copy the Acme site to the test portal"
+              }
+            },
+            "spec": {
+              "connectionRef": {
+                "name": "dx"
+              },
+              "parts": {
+                "pages": [
+                  {
+                    "uniqueName": "acme.site"
+                  }
+                ],
+                "portalSite": true,
+                "libraries": [
+                  "Acme Content",
+                  "Acme Design"
+                ]
+              },
+              "destination": {
+                "image": "registry.example.com/dx-artifacts/sites/acme-20261119:1",
+                "pushSecrets": [
+                  {
+                    "name": "registry-credentials"
+                  }
+                ],
+                "attributes": {
+                  "customer": "acme",
+                  "environment": "test"
+                }
+              }
+            }
+          },
+          {
+            "apiVersion": "dx.europesip.com/v1alpha1",
+            "kind": "DXWCMAdminTask",
+            "metadata": {
+              "name": "member-fixer-orbita"
+            },
+            "spec": {
+              "connectionRef": {
+                "name": "dx"
+              },
+              "task": "MemberFixer",
+              "libraries": [
+                "orbita"
+              ],
+              "memberFixer": {
+                "altDn": "update",
+                "mismatchedId": "update"
+              }
+            }
+          },
+          {
+            "apiVersion": "dx.europesip.com/v1alpha1",
+            "kind": "DXJavaExtension",
+            "metadata": {
+              "name": "europesip-showcase"
+            },
+            "spec": {
+              "connectionRef": {
+                "name": "dx"
+              },
+              "type": "portlet",
+              "delivery": "startupHook",
+              "artifact": {
+                "ref": "ghcr.io/europesip/dx-delivery-operator/samples/europesip-showcase-portlet:1.0.2"
+              },
+              "contextRoot": "/europesip-showcase",
+              "page": {
+                "uniqueName": "com.europesip.showcase.page",
+                "title": "EUROPESIP Showcase",
+                "titles": {
+                  "es": "Escaparate EUROPESIP"
+                },
+                "friendlyName": "showcase",
+                "anonymous": true
+              }
+            }
+          }
+        ]
+      capabilities: Basic Install
+      categories: Developer Tools,Integration & Delivery
+      containerImage: ghcr.io/europesip/dx-delivery-operator:0.17.0
+      createdAt: "2026-11-24T17:33:37Z"
+      description: Delivers HCL DX applications and content from Git and keeps them
+        as declared.
+      features.operators.openshift.io/cnf: "false"
+      features.operators.openshift.io/cni: "false"
+      features.operators.openshift.io/csi: "false"
+      features.operators.openshift.io/disconnected: "false"
+      features.operators.openshift.io/fips-compliant: "false"
+      features.operators.openshift.io/proxy-aware: "false"
+      features.operators.openshift.io/tls-profiles: "false"
+      features.operators.openshift.io/token-auth-aws: "false"
+      features.operators.openshift.io/token-auth-azure: "false"
+      features.operators.openshift.io/token-auth-gcp: "false"
+      operators.operatorframework.io/builder: hack/olm-bundle.py
+      repository: https://github.com/europesip/dx-delivery-operator
+      support: EUROPESIP
+    apiServiceDefinitions: {}
+    crdDescriptions:
+      owned:
+      - description: DXConnection is a connection to an HCL DX server, shared by the
+          resources of a namespace.
+        displayName: DXConnection
+        kind: DXConnection
+        name: dxconnections.dx.europesip.com
+        version: v1alpha1
+      - description: DXDamCollection is a collection of the HCL DX Digital Asset Management,
+          kept as the resource declares.
+        displayName: DXDamCollection
+        kind: DXDamCollection
+        name: dxdamcollections.dx.europesip.com
+        version: v1alpha1
+      - description: DXDatabase is a database for the backend of an application (PostgreSQL,
+          Oracle or SQL Server), created and kept by
+        displayName: DXDatabase
+        kind: DXDatabase
+        name: dxdatabases.dx.europesip.com
+        version: v1alpha1
+      - description: DXExport exports pages, the Portal Site library and WCM libraries
+          of HCL DX Compose (base or virtual portal) into
+        displayName: DXExport
+        kind: DXExport
+        name: dxexports.dx.europesip.com
+        version: v1alpha1
+      - description: DXJavaExtension is a Java extension (a portlet WAR or shared-library
+          JARs) loaded from a registry onto the
+        displayName: DXJavaExtension
+        kind: DXJavaExtension
+        name: dxjavaextensions.dx.europesip.com
+        version: v1alpha1
+      - description: DXPage is a page of HCL DX that shows Script Applications, kept
+          in DX as the resource declares.
+        displayName: DXPage
+        kind: DXPage
+        name: dxpages.dx.europesip.com
+        version: v1alpha1
+      - description: DXScriptApplication is an HCL DX Script Application, kept in
+          DX as the resource declares.
+        displayName: DXScriptApplication
+        kind: DXScriptApplication
+        name: dxscriptapplications.dx.europesip.com
+        version: v1alpha1
+      - description: DXTheme is a theme of HCL DX Compose (WebDAV based), kept in
+          DX as the resource declares.
+        displayName: DXTheme
+        kind: DXTheme
+        name: dxthemes.dx.europesip.com
+        version: v1alpha1
+      - description: DXWCMAdminTask runs a maintenance module of Web Content Manager
+          on DX Compose (member fixer, workflow checker), the
+        displayName: DXWCMAdminTask
+        kind: DXWCMAdminTask
+        name: dxwcmadmintasks.dx.europesip.com
+        version: v1alpha1
+      - description: DXWCMLibraryExport exports Web Content Manager libraries of HCL
+          DX Compose (base or virtual portal) to an OCI
+        displayName: DXWCMLibraryExport
+        kind: DXWCMLibraryExport
+        name: dxwcmlibraryexports.dx.europesip.com
+        version: v1alpha1
+      - description: DXWCMLibraryImport imports Web Content Manager libraries into
+          HCL DX Compose (base or virtual portal) from a
+        displayName: DXWCMLibraryImport
+        kind: DXWCMLibraryImport
+        name: dxwcmlibraryimports.dx.europesip.com
+        version: v1alpha1
+      - description: DXXMLAccess runs XMLAccess requests against HCL DX (base or virtual
+          portal), once per change of the spec or of
+        displayName: DXXMLAccess
+        kind: DXXMLAccess
+        name: dxxmlaccesses.dx.europesip.com
+        version: v1alpha1
+    description: |
+      **DX Delivery Operator** delivers HCL DX applications and content from Git, declaratively, and keeps them in DX
+      exactly as declared (drift correction).
+
+      - **Script Applications**: pushes them to WCM (from an OCI image, a Git repository or a URL), with substitutions,
+        dependencies on their backend, and their **pages** (`DXPage`) and **DAM collections** (`DXDamCollection`).
+      - **Backend databases** (`DXDatabase`): PostgreSQL, Oracle or SQL Server user and database for an application.
+      - **Moving content between portals** as OCI artifacts in your registry: WCM libraries (`DXWCMLibraryExport`,
+        `DXWCMLibraryImport`), themes (`DXTheme`), pages and XMLAccess (`DXXMLAccess`), whole portal bundles (`DXExport`).
+      - **WCM maintenance modules** (`DXWCMAdminTask`) and **Java extensions** (`DXJavaExtension`: portlet WARs and
+        shared-library JARs loaded onto the official DX Compose Web Engine image, without a custom image).
+
+      Works with HCL DX Compose and DX Core on Kubernetes, and with traditional DX on a virtual machine.
+
+      > **Tested on k3s only.** The operator takes the security context and the particularities of OpenShift into account
+      > (no fixed UID, `restricted-v2` SCC, the HCL DX namespace annotations), but it has **not been tested on OpenShift
+      > yet**. Please report your experience in https://github.com/europesip/dx-delivery-operator/issues.
+
+      ### Before you start: accept the HCL DXClient licence
+
+      The operator image includes **HCL DXClient** (from HCL's public image `hclcr.io/dx-public/dxclient`), which is HCL
+      software under its own licence. Read it (`docker run --rm hclcr.io/dx-public/dxclient:<tag> /dxclient/bin/dxclient
+      accept-license`) and accept it in the Subscription:
+
+      ```yaml
+      spec:
+        config:
+          env:
+            - { name: DXCLIENT_ACCEPT_LICENSE, value: "true" }
+      ```
+
+      Until then the operator runs but does not call DXClient (the resources report it).
+
+      ### Java extensions
+
+      To use `DXJavaExtension` in a portal namespace, label it `dx.europesip.com/java-extensions=enabled`.
+
+      Documentation: https://github.com/europesip/dx-delivery-operator · Not an HCL product. HCL, HCL DX and HCL DX
+      Compose are trademarks of HCL Technologies.
+    displayName: DX Delivery Operator
+    installModes:
+    - supported: true
+      type: OwnNamespace
+    - supported: true
+      type: SingleNamespace
+    - supported: true
+      type: MultiNamespace
+    - supported: true
+      type: AllNamespaces
+    keywords:
+    - hcl
+    - dx
+    - digital-experience
+    - delivery
+    - script-application
+    - wcm
+    - operator
+    - gitops
+    links:
+    - name: Documentation
+      url: https://github.com/europesip/dx-delivery-operator
+    - name: Release history
+      url: https://github.com/europesip/dx-delivery-operator/blob/main/CHANGELOG.md
+    maintainers:
+    - email: info@europesip.com
+      name: EUROPESIP
+    maturity: alpha
+    minKubeVersion: 1.27.0
+    provider:
+      name: EUROPESIP
+      url: https://www.europesip.com
+relatedImages:
+- image: ghcr.io/europesip/dx-delivery-operator/dx-extensions-init:0.17.0
+  name: dx-extensions-init
+- image: ghcr.io/europesip/dx-delivery-operator:0.17.0
+  name: manager
+- image: quay.io/community-operator-pipeline-prod/dx-delivery-operator:0.17.0
+  name: ""
+schema: olm.bundle

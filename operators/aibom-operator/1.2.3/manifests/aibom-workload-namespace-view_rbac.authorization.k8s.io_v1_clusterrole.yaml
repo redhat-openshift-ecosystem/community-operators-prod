@@ -1,0 +1,11 @@
+# Lets anyone with view in a namespace see whether it's opted in.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: aibom-workload-namespace-view
+  labels:
+    rbac.authorization.k8s.io/aggregate-to-view: "true"
+rules:
+  - apiGroups: ["aibom.io"]
+    resources: ["aibomworkloadnamespaces"]
+    verbs: ["get", "list", "watch"]

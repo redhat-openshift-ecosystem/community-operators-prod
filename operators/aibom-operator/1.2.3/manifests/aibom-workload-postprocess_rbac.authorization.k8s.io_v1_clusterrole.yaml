@@ -1,0 +1,42 @@
+# The aibom-workload-namespace chart's aibom-postprocess Role, as a ClusterRole the
+# operator binds per namespace. TestBundleClusterRolesMatchChart keeps the two
+# in step; the chart's comments explain each rule.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: aibom-workload-postprocess
+rules:
+- apiGroups:
+  - aibom.io
+  resources:
+  - aiboms
+  verbs:
+  - create
+  - get
+- apiGroups:
+  - aibom.io
+  resources:
+  - aibomtelemetries
+  verbs:
+  - create
+  - patch
+- apiGroups:
+  - aibom.io
+  resources:
+  - aiboms/finalizers
+  verbs:
+  - update
+- apiGroups:
+  - ''
+  resources:
+  - configmaps
+  verbs:
+  - create
+- apiGroups:
+  - ''
+  resources:
+  - configmaps
+  verbs:
+  - patch
+  resourceNames:
+  - aibom-compiled-signing-public-key

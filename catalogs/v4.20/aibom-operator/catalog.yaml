@@ -12,6 +12,8 @@ entries:
   replaces: aibom-operator.v1.2.2
 - name: aibom-operator.v1.2.4
   replaces: aibom-operator.v1.2.3
+- name: aibom-operator.v1.4.1
+  replaces: aibom-operator.v1.2.4
 name: alpha
 package: aibom-operator
 schema: olm.channel
@@ -541,5 +543,181 @@ relatedImages:
 - image: quay.io/project-aibom/aibom-operator:1.2.4
   name: webhook
 - image: quay.io/project-aibom/aibom-postprocess:1.2.4
+  name: postprocess
+schema: olm.bundle
+---
+image: quay.io/community-operator-pipeline-prod/aibom-operator:1.4.1
+name: aibom-operator.v1.4.1
+package: aibom-operator
+properties:
+- type: olm.gvk
+  value:
+    group: aibom.io
+    kind: AIBOM
+    version: v1
+- type: olm.gvk
+  value:
+    group: aibom.io
+    kind: AIBOMTelemetry
+    version: v1
+- type: olm.gvk
+  value:
+    group: aibom.io
+    kind: AIBOMWorkloadNamespace
+    version: v1alpha1
+- type: olm.package
+  value:
+    packageName: aibom-operator
+    version: 1.4.1
+- type: olm.csv.metadata
+  value:
+    annotations:
+      alm-examples: |-
+        [
+          {
+            "apiVersion": "aibom.io/v1alpha1",
+            "kind": "AIBOMWorkloadNamespace",
+            "metadata": {"name": "default"},
+            "spec": {"vllmMetrics": true}
+          }
+        ]
+      capabilities: Basic Install
+      categories: AI/Machine Learning, Security
+      console.openshift.io/plugins: '["aibom-console-plugin"]'
+      containerImage: quay.io/project-aibom/aibom-operator:1.4.1
+      description: A signed bill of materials for every AI workload run.
+      features.operators.openshift.io/cnf: "false"
+      features.operators.openshift.io/cni: "false"
+      features.operators.openshift.io/csi: "false"
+      features.operators.openshift.io/disconnected: "false"
+      features.operators.openshift.io/fips-compliant: "false"
+      features.operators.openshift.io/proxy-aware: "false"
+      features.operators.openshift.io/tls-profiles: "false"
+      features.operators.openshift.io/token-auth-aws: "false"
+      features.operators.openshift.io/token-auth-azure: "false"
+      features.operators.openshift.io/token-auth-gcp: "false"
+      operatorframework.io/suggested-namespace: project-aibom
+      operators.operatorframework.io/internal-objects: '["aiboms.aibom.io","aibomtelemetries.aibom.io"]'
+      repository: https://github.com/gavinsan33/aibom-operator
+      support: Project AIBOM
+    apiServiceDefinitions: {}
+    crdDescriptions:
+      owned:
+      - description: Opts the namespace it's created in into AIBOM collection.
+        displayName: AIBOM Workload Namespace
+        kind: AIBOMWorkloadNamespace
+        name: aibomworkloadnamespaces.aibom.io
+        statusDescriptors:
+        - displayName: Conditions
+          path: conditions
+          x-descriptors:
+          - urn:alm:descriptor:io.kubernetes.conditions
+        version: v1alpha1
+      - description: A signed, immutable bill of materials for one workload run.
+        displayName: AIBOM
+        kind: AIBOM
+        name: aiboms.aibom.io
+        version: v1
+      - description: An AIBOM's downsampled telemetry time series.
+        displayName: AIBOM Telemetry
+        kind: AIBOMTelemetry
+        name: aibomtelemetries.aibom.io
+        version: v1
+    description: |
+      An AI Bill of Materials (AIBOM) records what went into an AI workload run:
+      the model, the dataset, the source code, the hardware, and how it performed.
+      This operator collects one automatically for every Job, JobSet,
+      PyTorchJob, RayJob or GPU pod in an opted-in namespace, with no changes to
+      workload manifests, and stores it as a signed `AIBOM` object in the
+      workload's namespace.
+
+      Documentation, including what each field records and how the signatures
+      work: https://gavinsan33.github.io/project-aibom/
+
+      ## Opting a namespace in
+
+      Installing the operator enables no namespaces. It installs in All
+      namespaces mode, which is the set of namespaces it watches, not the set it
+      instruments: a namespace is enabled only when an admin of that namespace
+      creates an `AIBOMWorkloadNamespace` named `default` in
+      the namespace:
+
+      ```yaml
+      apiVersion: aibom.io/v1alpha1
+      kind: AIBOMWorkloadNamespace
+      metadata:
+        name: default
+      spec:
+        vllmMetrics: true
+      ```
+
+      Deleting it opts the namespace out. Read AIBOMs with `oc get aiboms`, the
+      `oc aibomrun` plugin, or the AIBOM console plugin, which this operator
+      deploys. Enable the plugin on the install page, or later from the
+      operator's details page.
+
+      The console plugin needs OpenShift 4.22 or later. On an older cluster
+      the operator doesn't register it, so enabling it has no effect, and it
+      posts a warning on this operator's Events tab. Set
+      `AIBOM_CONSOLE_PLUGIN=false` in the Subscription to turn the plugin off.
+
+      ## Configuration
+
+      Settings the Helm chart exposes as values are environment variables here,
+      set in the Subscription's `spec.config.env`: `AIBOM_<FLAG>` for any
+      webhook flag, such as `AIBOM_PROMETHEUS_URL`, `AIBOM_REGISTRY_LABEL_LOOKUP`
+      or `AIBOM_TRUSTED_JOB_CONTROLLER_IDENTITY`. See the documentation's OLM
+      install page.
+
+      ## Prerequisites
+
+      - OpenShift 4.17 or later (4.22 or later for the console plugin).
+      - Pull access to `quay.io/project-aibom`, or mirrors of its images, for
+        the instrumented pods' init container and sidecar.
+      - For performance telemetry, which is optional: user-workload monitoring
+        enabled (`enableUserWorkload: true` in `cluster-monitoring-config`),
+        and for GPU metrics the NVIDIA GPU Operator with dcgm-exporter.
+    displayName: Project AIBOM
+    installModes:
+    - supported: false
+      type: OwnNamespace
+    - supported: false
+      type: SingleNamespace
+    - supported: false
+      type: MultiNamespace
+    - supported: true
+      type: AllNamespaces
+    keywords:
+    - aibom
+    - sbom
+    - ai
+    - ml
+    - provenance
+    - supply chain
+    links:
+    - name: Documentation
+      url: https://gavinsan33.github.io/project-aibom/
+    - name: Source
+      url: https://github.com/gavinsan33/aibom-operator
+    maintainers:
+    - email: gavinsan33@gmail.com
+      name: Gavin Sanders
+    - email: memalhot@redhat.com
+      name: Meera Malhotra
+    maturity: alpha
+    minKubeVersion: 1.30.0
+    provider:
+      name: Project AIBOM
+      url: https://gavinsan33.github.io/project-aibom/
+relatedImages:
+- image: quay.io/community-operator-pipeline-prod/aibom-operator:1.4.1
+  name: ""
+- image: quay.io/project-aibom/aibom-console-plugin:2.8.0
+  name: console-plugin
+- image: quay.io/project-aibom/aibom-discovery:1.4.1
+  name: discovery
+- image: quay.io/project-aibom/aibom-operator:1.4.1
+  name: webhook
+- image: quay.io/project-aibom/aibom-postprocess:1.4.1
   name: postprocess
 schema: olm.bundle

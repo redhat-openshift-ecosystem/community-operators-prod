@@ -1,0 +1,79 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: aiboms.aibom.io
+spec:
+  group: aibom.io
+  scope: Namespaced
+  names:
+    plural: aiboms
+    singular: aibom
+    kind: AIBOM
+    # Not "aibom": k8s-aibom's AIBOM CRD (aibom.k8saibom.dev) has that short
+    # name, and on a cluster running both, `kubectl get aibom` resolves to
+    # whichever the API server lists first. The kind and plural are still
+    # shared, so fully qualify them (aiboms.aibom.io) or use this.
+    shortNames:
+      - aibomrun
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              x-kubernetes-validations:
+                - rule: "self == oldSelf"
+                  message: "spec is immutable once created"
+              required:
+                - jobName
+                - collectedAt
+                - data
+              properties:
+                jobName:
+                  type: string
+                  description: Name of the original workload Job this AIBOM was collected for.
+                modelName:
+                  type: string
+                  description: Model name, if present in the compiled AIBOM data.
+                experimentIntent:
+                  type: string
+                  description: Experiment intent (training, sft, inference), if present in the compiled AIBOM data.
+                collectedAt:
+                  type: string
+                  description: RFC3339 timestamp of when this AIBOM was collected.
+                data:
+                  type: object
+                  x-kubernetes-preserve-unknown-fields: true
+                  description: The full AIBOM JSON document produced by postprocess.py.
+                signature:
+                  type: string
+                  description: >-
+                    Base64 Ed25519 signature over data's canonical
+                    (sort_keys, no whitespace) JSON serialization, or absent
+                    if the namespace has no aibom-compiled-signing-key
+                    Secret (see #27 / IMPLEMENTATION_NOTES.md's Compiled AIBOM Signing).
+                signaturePublicKey:
+                  type: string
+                  description: >-
+                    Base64 raw Ed25519 public key corresponding to the key
+                    that produced signature, embedded so an independently
+                    archived copy is self-contained. Also published
+                    cluster-side as the aibom-compiled-signing-public-key
+                    ConfigMap, for cross-checking against a live cluster.
+      additionalPrinterColumns:
+        - name: Job
+          type: string
+          jsonPath: .spec.jobName
+        - name: Model
+          type: string
+          jsonPath: .spec.modelName
+        - name: Intent
+          type: string
+          jsonPath: .spec.experimentIntent
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp

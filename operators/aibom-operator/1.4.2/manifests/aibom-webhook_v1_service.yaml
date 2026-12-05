@@ -1,0 +1,16 @@
+# The service-ca operator issues the webhook's serving certificate into
+# aibom-webhook-certs, which the webhook Deployment mounts, and injects its CA
+# into the MutatingWebhookConfiguration the operator creates.
+apiVersion: v1
+kind: Service
+metadata:
+  name: aibom-webhook
+  annotations:
+    service.beta.openshift.io/serving-cert-secret-name: aibom-webhook-certs
+spec:
+  selector:
+    app: aibom-webhook
+  ports:
+    - port: 443
+      targetPort: 8443
+      protocol: TCP

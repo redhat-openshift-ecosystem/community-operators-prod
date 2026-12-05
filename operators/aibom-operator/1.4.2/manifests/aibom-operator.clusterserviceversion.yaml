@@ -1,0 +1,467 @@
+# Version 1.4.2 and the :latest images are placeholders, like the charts'
+# appVersion: `just bundle --version=X.Y.Z` stamps a release's version and image
+# tags into a copy under dist/.
+apiVersion: operators.coreos.com/v1alpha1
+kind: ClusterServiceVersion
+metadata:
+  name: aibom-operator.v1.4.2
+  annotations:
+    alm-examples: |-
+      [
+        {
+          "apiVersion": "aibom.io/v1alpha1",
+          "kind": "AIBOMWorkloadNamespace",
+          "metadata": {"name": "default"},
+          "spec": {"vllmMetrics": true}
+        }
+      ]
+    capabilities: Basic Install
+    categories: AI/Machine Learning, Security
+    containerImage: quay.io/project-aibom/aibom-operator:1.4.2
+    description: A signed bill of materials for every AI workload run.
+    repository: https://github.com/gavinsan33/aibom-operator
+    support: Project AIBOM
+    operatorframework.io/suggested-namespace: project-aibom
+    # Shows the "Console plugin: Enable" choice on the install page.
+    console.openshift.io/plugins: '["aibom-console-plugin"]'
+    operators.operatorframework.io/internal-objects: '["aiboms.aibom.io","aibomtelemetries.aibom.io"]'
+    # The console's uninstall dialog would otherwise offer to delete every
+    # instance of every owned CRD, AIBOM records included.
+    console.openshift.io/disable-operand-delete: "true"
+    operator.openshift.io/uninstall-message: >-
+      Opt every namespace out first (oc delete aibomworkloadnamespaces --all -A) so the
+      operator can release its finalizers. AIBOM records and the CRDs are kept.
+    features.operators.openshift.io/disconnected: "false"
+    features.operators.openshift.io/fips-compliant: "false"
+    features.operators.openshift.io/proxy-aware: "false"
+    features.operators.openshift.io/tls-profiles: "false"
+    features.operators.openshift.io/token-auth-aws: "false"
+    features.operators.openshift.io/token-auth-azure: "false"
+    features.operators.openshift.io/token-auth-gcp: "false"
+    features.operators.openshift.io/cnf: "false"
+    features.operators.openshift.io/cni: "false"
+    features.operators.openshift.io/csi: "false"
+spec:
+  displayName: Project AIBOM
+  version: 1.4.2
+  minKubeVersion: 1.30.0
+  maturity: alpha
+  provider:
+    name: Project AIBOM
+    url: https://gavinsan33.github.io/project-aibom/
+  links:
+    - name: Documentation
+      url: https://gavinsan33.github.io/project-aibom/
+    - name: Source
+      url: https://github.com/gavinsan33/aibom-operator
+  maintainers:
+    - name: Gavin Sanders
+      email: gavinsan33@gmail.com
+    - name: Meera Malhotra
+      email: memalhot@redhat.com
+  keywords: [aibom, sbom, ai, ml, provenance, supply chain]
+  icon:
+    - base64data: PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImxpbmVhci1ncmFkaWVudC0xIiB4MT0iNy44IiB5MT0iNCIgeDI9IjYzLjIxIiB5Mj0iNTEuODkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNTM2ZGZlIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwYmZhNSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHRpdGxlPlByb2plY3QgQUlCT008L3RpdGxlPgogIDxnIGlkPSJMYXllcl8xIiBkYXRhLW5hbWU9IkxheWVyIDEiPgogICAgPHBvbHlnb24gcG9pbnRzPSIzMiw0IDU2LjIsMTggNTYuMiw0NiAzMiw2MCA3LjgsNDYgNy44LDE4IiBmaWxsPSJ1cmwoI2xpbmVhci1ncmFkaWVudC0xKSIgc3Ryb2tlPSJ1cmwoI2xpbmVhci1ncmFkaWVudC0xKSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNMjUuODM3IDExLjY0OCBMNDYuMzgxIDExLjY0OCBDNDcuNTE2IDExLjY0OCA0OC40MzYgMTIuNTkyIDQ4LjQzNiAxMy43NTYgTDQ4LjQzNiA1MC42NTEgTDQ0LjMyNyA0Ny40ODggTDQwLjIxOCA1MC42NTEgTDM2LjEwOSA0Ny40ODggTDMyIDUwLjY1MSBMMjcuODkxIDQ3LjQ4OCBMMjMuNzgyIDUwLjY1MSBMMTkuNjczIDQ3LjQ4OCBMMTUuNTY0IDUwLjY1MSBMMTUuNTY0IDEzLjc1NiBDMTUuNTY0IDEyLjU5MiAxNi40ODQgMTEuNjQ4IDE3LjYxOSAxMS42NDggWiIgZmlsbD0iI2ZmZmZmZiIvPgogICAgPGc+CiAgICAgIDxwYXRoIGQ9Ik0yNC42NzMgMTkuMDYzIEwzMi4wNTMgMjQuNTM2IE0yNC42NzMgMTkuMDYzIEwzMi4wNTMgMzMuMjkxIE0yNC42NzMgMjcuODE5IEwzMi4wNTMgMjQuNTM2IE0yNC42NzMgMjcuODE5IEwzMi4wNTMgMzMuMjkxIE0yNC42NzMgMzYuNTc1IEwzMi4wNTMgMjQuNTM2IE0yNC42NzMgMzYuNTc1IEwzMi4wNTMgMzMuMjkxIE0zMi4wNTMgMjQuNTM2IEwzOS40MzMgMjguOTEzIE0zMi4wNTMgMzMuMjkxIEwzOS40MzMgMjguOTEzIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiMzZjUxYjUiIHN0cm9rZS13aWR0aD0iMS40IiBvcGFjaXR5PSIwLjU1Ii8+CiAgICAgIDxnPgogICAgICAgIDxlbGxpcHNlIGN4PSIyNC42NzMiIGN5PSIxOS4wNjMiIHJ4PSIyLjc0MSIgcnk9IjIuODQ2IiBmaWxsPSIjM2Y1MWI1Ii8+CiAgICAgICAgPGVsbGlwc2UgY3g9IjI0LjY3MyIgY3k9IjI3LjgxOSIgcng9IjIuNzQxIiByeT0iMi44NDYiIGZpbGw9IiMzZjUxYjUiLz4KICAgICAgICA8ZWxsaXBzZSBjeD0iMjQuNjczIiBjeT0iMzYuNTc1IiByeD0iMi43NDEiIHJ5PSIyLjg0NiIgZmlsbD0iIzNmNTFiNSIvPgogICAgICAgIDxlbGxpcHNlIGN4PSIzMi4wNTMiIGN5PSIyNC41MzYiIHJ4PSIyLjc0MSIgcnk9IjIuODQ2IiBmaWxsPSIjM2Y1MWI1Ii8+CiAgICAgICAgPGVsbGlwc2UgY3g9IjMyLjA1MyIgY3k9IjMzLjI5MSIgcng9IjIuNzQxIiByeT0iMi44NDYiIGZpbGw9IiMzZjUxYjUiLz4KICAgICAgPC9nPgogICAgICA8ZWxsaXBzZSBjeD0iMzkuMDY0IiBjeT0iMjkuMjk3IiByeD0iMy4wMDUiIHJ5PSIzLjExOSIgZmlsbD0iIzAwYmZhNSIvPgogICAgPC9nPgogICAgPHBhdGggZD0iTTI0LjEyOCA0MS43ODEgTDM5Ljg3MiA0MS43ODEgQzQwLjI0IDQxLjc4MSA0MC41OTQgNDEuOTU0IDQwLjg1NCA0Mi4yNjMgQzQxLjExNSA0Mi41NzEgNDEuMjYxIDQyLjk5IDQxLjI2MSA0My40MjcgTDQxLjI2MSA0My40MjcgQzQxLjI2MSA0My44NjMgNDEuMTE1IDQ0LjI4MiA0MC44NTQgNDQuNTkxIEM0MC41OTQgNDQuODk5IDQwLjI0IDQ1LjA3MyAzOS44NzIgNDUuMDczIEwyNC4xMjggNDUuMDczIEMyMy43NiA0NS4wNzMgMjMuNDA2IDQ0Ljg5OSAyMy4xNDYgNDQuNTkxIEMyMi44ODUgNDQuMjgyIDIyLjczOSA0My44NjMgMjIuNzM5IDQzLjQyNyBMMjIuNzM5IDQzLjQyNyBDMjIuNzM5IDQyLjk5IDIyLjg4NSA0Mi41NzEgMjMuMTQ2IDQyLjI2MyBDMjMuNDA2IDQxLjk1NCAyMy43NiA0MS43ODEgMjQuMTI4IDQxLjc4MSBaIiBmaWxsPSIjM2Y1MWI1IiBvcGFjaXR5PSIwLjM1Ii8+CiAgPC9nPgo8L3N2Zz4K
+      mediatype: image/svg+xml
+  description: |
+    An AI Bill of Materials (AIBOM) records what went into an AI workload run:
+    the model, the dataset, the source code, the hardware, and how it performed.
+    This operator collects one automatically for every Job, JobSet,
+    PyTorchJob, RayJob or GPU pod in an opted-in namespace, with no changes to
+    workload manifests, and stores it as a signed `AIBOM` object in the
+    workload's namespace.
+
+    Documentation, including what each field records and how the signatures
+    work: https://gavinsan33.github.io/project-aibom/
+
+    ## Opting a namespace in
+
+    Installing the operator enables no namespaces. It installs in All
+    namespaces mode, which is the set of namespaces it watches, not the set it
+    instruments: a namespace is enabled only when an admin of that namespace
+    creates an `AIBOMWorkloadNamespace` named `default` in
+    the namespace:
+
+    ```yaml
+    apiVersion: aibom.io/v1alpha1
+    kind: AIBOMWorkloadNamespace
+    metadata:
+      name: default
+    spec:
+      vllmMetrics: true
+    ```
+
+    Deleting it opts the namespace out. Read AIBOMs with `oc get aiboms`, the
+    `oc aibomrun` plugin, or the AIBOM console plugin, which this operator
+    deploys. Enable the plugin on the install page, or later from the
+    operator's details page.
+
+    The console plugin needs OpenShift 4.22 or later. On an older cluster
+    the operator doesn't register it, so enabling it has no effect, and it
+    posts a warning on this operator's Events tab. Set
+    `AIBOM_CONSOLE_PLUGIN=false` in the Subscription to turn the plugin off.
+
+    ## Configuration
+
+    Settings the Helm chart exposes as values are environment variables here,
+    set in the Subscription's `spec.config.env`: `AIBOM_<FLAG>` for any
+    webhook flag, such as `AIBOM_PROMETHEUS_URL`, `AIBOM_REGISTRY_LABEL_LOOKUP`
+    or `AIBOM_TRUSTED_JOB_CONTROLLER_IDENTITY`. See the documentation's OLM
+    install page.
+
+    ## Prerequisites
+
+    - OpenShift 4.17 or later (4.22 or later for the console plugin).
+    - Pull access to `quay.io/project-aibom`, or mirrors of its images, for
+      the instrumented pods' init container and sidecar.
+    - For performance telemetry, which is optional: user-workload monitoring
+      enabled (`enableUserWorkload: true` in `cluster-monitoring-config`),
+      and for GPU metrics the NVIDIA GPU Operator with dcgm-exporter.
+  installModes:
+    - type: OwnNamespace
+      supported: false
+    - type: SingleNamespace
+      supported: false
+    - type: MultiNamespace
+      supported: false
+    - type: AllNamespaces
+      supported: true
+  customresourcedefinitions:
+    owned:
+      - name: aibomworkloadnamespaces.aibom.io
+        version: v1alpha1
+        kind: AIBOMWorkloadNamespace
+        displayName: AIBOM Workload Namespace
+        description: Opts the namespace it's created in into AIBOM collection.
+        statusDescriptors:
+          - path: conditions
+            displayName: Conditions
+            x-descriptors: ["urn:alm:descriptor:io.kubernetes.conditions"]
+      - name: aiboms.aibom.io
+        version: v1
+        kind: AIBOM
+        displayName: AIBOM
+        description: A signed, immutable bill of materials for one workload run.
+      - name: aibomtelemetries.aibom.io
+        version: v1
+        kind: AIBOMTelemetry
+        displayName: AIBOM Telemetry
+        description: An AIBOM's downsampled telemetry time series.
+  relatedImages:
+    - name: webhook
+      image: quay.io/project-aibom/aibom-operator:1.4.2
+    - name: postprocess
+      image: quay.io/project-aibom/aibom-postprocess:1.4.2
+    - name: discovery
+      image: quay.io/project-aibom/aibom-discovery:1.4.2
+    # The console plugin is versioned in its own repo, so its tag is pinned
+    # here (not :latest, which `just bundle` restamps with this bundle's
+    # version). Bump it with each plugin release.
+    - name: console-plugin
+      image: quay.io/project-aibom/aibom-console-plugin:2.8.0
+  install:
+    strategy: deployment
+    spec:
+      # No `permissions`: in All namespaces mode OLM grants those cluster-wide.
+      # The webhook's writes in its own namespace come from the
+      # aibom-system-webhook ClusterRole, which the operator binds there.
+      clusterPermissions:
+        # Read-only, for the informers (the chart's clusterrole.yaml). The
+        # webhook's writes in workload namespaces come from the RoleBindings
+        # the operator creates there.
+        - serviceAccountName: aibom-webhook
+          rules:
+            - apiGroups: [""]
+              resources: ["pods", "namespaces"]
+              verbs: ["list", "watch"]
+            - apiGroups: ["batch"]
+              resources: ["jobs"]
+              verbs: ["list", "watch"]
+        # Git provenance from OpenShift Image objects
+        # (postprocess-clusterrole.yaml).
+        - serviceAccountName: aibom-postprocess
+          rules:
+            - apiGroups: ["image.openshift.io"]
+              resources: ["images"]
+              verbs: ["get"]
+        # Create can't be limited by name, so each kind gets create plus
+        # get/patch/update on only the names the operator manages.
+        - serviceAccountName: aibom-operator
+          rules:
+            - apiGroups: ["aibom.io"]
+              resources: ["aibomworkloadnamespaces"]
+              verbs: ["get", "list", "watch", "patch", "update"]
+            - apiGroups: ["aibom.io"]
+              resources: ["aibomworkloadnamespaces/status"]
+              verbs: ["get", "patch", "update"]
+            - apiGroups: ["aibom.io"]
+              resources: ["aibomworkloadnamespaces/finalizers"]
+              verbs: ["update"]
+            # The opt-in label. No create: a namespace is never made here.
+            - apiGroups: [""]
+              resources: ["namespaces"]
+              verbs: ["get", "patch"]
+            - apiGroups: [""]
+              resources: ["configmaps"]
+              verbs: ["create"]
+            - apiGroups: [""]
+              resources: ["configmaps"]
+              resourceNames: ["aibom-scripts"]
+              # delete: OpenShift only lets an identity add an ownerReference
+              # to an existing object (a Helm install's) if it can delete it.
+              verbs: ["get", "patch", "update", "delete"]
+            - apiGroups: ["rbac.authorization.k8s.io"]
+              resources: ["rolebindings"]
+              verbs: ["create"]
+            - apiGroups: ["rbac.authorization.k8s.io"]
+              resources: ["rolebindings"]
+              resourceNames:
+                - aibom-webhook
+                - aibom-postprocess
+                - aibom-webhook-discovery-hmac-key-reader
+                - aibom-webhook-dataset-hmac-key-reader
+                - aibom-workload-data
+                - aibom-workload-inferenceservices
+              verbs: ["get", "patch", "update", "delete"]
+            # Binding these roles, rather than holding their permissions,
+            # is what lets the operator grant them per namespace.
+            - apiGroups: ["rbac.authorization.k8s.io"]
+              resources: ["clusterroles"]
+              resourceNames:
+                - aibom-system-webhook
+                - aibom-workload-webhook
+                - aibom-workload-postprocess
+                - aibom-workload-discovery-key-reader
+                - aibom-workload-dataset-key-reader
+                - aibom-workload-data
+                - aibom-workload-inferenceservices
+                - cluster-monitoring-view
+              verbs: ["bind"]
+            - apiGroups: ["rbac.authorization.k8s.io"]
+              resources: ["clusterrolebindings"]
+              verbs: ["create"]
+            - apiGroups: ["rbac.authorization.k8s.io"]
+              resources: ["clusterrolebindings"]
+              resourceNames: ["aibom-postprocess-monitoring-view"]
+              verbs: ["get", "patch", "update"]
+            - apiGroups: ["admissionregistration.k8s.io"]
+              resources: ["mutatingwebhookconfigurations"]
+              verbs: ["create"]
+            - apiGroups: ["admissionregistration.k8s.io"]
+              resources: ["mutatingwebhookconfigurations"]
+              resourceNames: ["aibom-webhook"]
+              verbs: ["get", "patch", "update"]
+            - apiGroups: ["admissionregistration.k8s.io"]
+              resources: ["validatingadmissionpolicies", "validatingadmissionpolicybindings"]
+              verbs: ["create"]
+            - apiGroups: ["admissionregistration.k8s.io"]
+              resources: ["validatingadmissionpolicies", "validatingadmissionpolicybindings"]
+              resourceNames: ["aibom-records", "aibom-workload-namespaces"]
+              verbs: ["get", "patch", "update"]
+            - apiGroups: ["monitoring.coreos.com"]
+              resources: ["podmonitors"]
+              verbs: ["create"]
+            - apiGroups: ["monitoring.coreos.com"]
+              resources: ["podmonitors"]
+              resourceNames: ["aibom-vllm-metrics"]
+              verbs: ["get", "patch", "update", "delete"]
+            # The admission NetworkPolicy in the operator's namespace.
+            - apiGroups: ["networking.k8s.io"]
+              resources: ["networkpolicies"]
+              verbs: ["create"]
+            - apiGroups: ["networking.k8s.io"]
+              resources: ["networkpolicies"]
+              resourceNames: ["aibom-webhook-admission", "aibom-console-plugin-console-ingress"]
+              verbs: ["get", "patch", "update", "delete"]
+            # Registering the console plugin the bundle deploys, or removing
+            # it when it's turned off or the console is too old.
+            - apiGroups: ["console.openshift.io"]
+              resources: ["consoleplugins"]
+              verbs: ["create"]
+            - apiGroups: ["console.openshift.io"]
+              resources: ["consoleplugins"]
+              resourceNames: ["aibom-console-plugin"]
+              verbs: ["get", "patch", "update", "delete"]
+            # The OpenShift version, for whether the console can load the
+            # plugin, and the warning event on this CSV when it can't.
+            - apiGroups: ["config.openshift.io"]
+              resources: ["clusterversions"]
+              resourceNames: ["version"]
+              verbs: ["get"]
+            - apiGroups: ["operators.coreos.com"]
+              resources: ["clusterserviceversions"]
+              verbs: ["get"]
+            - apiGroups: [""]
+              resources: ["events"]
+              verbs: ["create"]
+            # Releasing our finalizers when a namespace opts out.
+            - apiGroups: ["batch"]
+              resources: ["jobs"]
+              verbs: ["get", "list", "patch"]
+            - apiGroups: [""]
+              resources: ["pods"]
+              verbs: ["get", "list", "patch"]
+      deployments:
+        - name: aibom-webhook
+          spec:
+            replicas: 1
+            strategy:
+              type: Recreate
+            selector:
+              matchLabels:
+                app: aibom-webhook
+            template:
+              metadata:
+                labels:
+                  app: aibom-webhook
+              spec:
+                serviceAccountName: aibom-webhook
+                securityContext:
+                  runAsNonRoot: true
+                  seccompProfile:
+                    type: RuntimeDefault
+                containers:
+                  - name: webhook
+                    image: quay.io/project-aibom/aibom-operator:1.4.2
+                    securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                        drop: ["ALL"]
+                    ports:
+                      - containerPort: 8443
+                        name: webhook
+                    # Settings are env vars, not args, so a Subscription's
+                    # spec.config.env can override them (see flagsFromEnv).
+                    env:
+                      - name: POD_NAMESPACE
+                        valueFrom:
+                          fieldRef:
+                            fieldPath: metadata.namespace
+                      - name: AIBOM_POSTPROCESS_IMAGE
+                        value: quay.io/project-aibom/aibom-postprocess:1.4.2
+                      - name: AIBOM_DISCOVERY_IMAGE
+                        value: quay.io/project-aibom/aibom-discovery:1.4.2
+                      - name: AIBOM_DATASET_SIDECAR_IMAGE
+                        value: quay.io/project-aibom/aibom-discovery:1.4.2
+                      - name: AIBOM_TRUSTED_WATCHER_IDENTITY
+                        value: system:serviceaccount:$(POD_NAMESPACE):aibom-webhook
+                    volumeMounts:
+                      - name: certs
+                        mountPath: /certs
+                        readOnly: true
+                    livenessProbe:
+                      httpGet:
+                        path: /healthz
+                        port: 8443
+                        scheme: HTTPS
+                      initialDelaySeconds: 5
+                      periodSeconds: 10
+                    readinessProbe:
+                      httpGet:
+                        path: /healthz
+                        port: 8443
+                        scheme: HTTPS
+                      initialDelaySeconds: 5
+                      periodSeconds: 10
+                    resources:
+                      requests:
+                        cpu: 50m
+                        memory: 64Mi
+                      limits:
+                        cpu: 200m
+                        memory: 128Mi
+                volumes:
+                  - name: certs
+                    secret:
+                      secretName: aibom-webhook-certs
+        - name: aibom-operator
+          spec:
+            replicas: 1
+            strategy:
+              type: Recreate
+            selector:
+              matchLabels:
+                app: aibom-operator
+            template:
+              metadata:
+                labels:
+                  app: aibom-operator
+              spec:
+                serviceAccountName: aibom-operator
+                securityContext:
+                  runAsNonRoot: true
+                  seccompProfile:
+                    type: RuntimeDefault
+                containers:
+                  - name: operator
+                    image: quay.io/project-aibom/aibom-operator:1.4.2
+                    args: ["--operator"]
+                    securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                        drop: ["ALL"]
+                    env:
+                      - name: POD_NAMESPACE
+                        valueFrom:
+                          fieldRef:
+                            fieldPath: metadata.namespace
+                    resources:
+                      requests:
+                        cpu: 10m
+                        memory: 64Mi
+                      limits:
+                        cpu: 200m
+                        memory: 128Mi
+        # The console chart's deployment.yaml. No ServiceAccount of its own:
+        # it only serves static files and calls no API.
+        - name: aibom-console-plugin
+          spec:
+            replicas: 2
+            selector:
+              matchLabels:
+                app: aibom-console-plugin
+            template:
+              metadata:
+                labels:
+                  app: aibom-console-plugin
+              spec:
+                automountServiceAccountToken: false
+                securityContext:
+                  runAsNonRoot: true
+                  seccompProfile:
+                    type: RuntimeDefault
+                containers:
+                  - name: aibom-console-plugin
+                    image: quay.io/project-aibom/aibom-console-plugin:2.8.0
+                    ports:
+                      - containerPort: 9443
+                        protocol: TCP
+                    securityContext:
+                      allowPrivilegeEscalation: false
+                      capabilities:
+                        drop: ["ALL"]
+                    resources:
+                      requests:
+                        cpu: 10m
+                        memory: 50Mi
+                    volumeMounts:
+                      - name: cert
+                        mountPath: /var/cert
+                        readOnly: true
+                      - name: nginx-conf
+                        mountPath: /etc/nginx/nginx.conf
+                        subPath: nginx.conf
+                        readOnly: true
+                      - name: nginx-conf
+                        mountPath: /usr/share/nginx/html/feature-flags.json
+                        subPath: feature-flags.json
+                        readOnly: true
+                volumes:
+                  - name: cert
+                    secret:
+                      secretName: aibom-console-plugin-cert
+                  - name: nginx-conf
+                    configMap:
+                      name: aibom-console-plugin

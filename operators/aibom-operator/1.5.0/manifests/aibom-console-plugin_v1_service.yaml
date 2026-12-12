@@ -1,0 +1,18 @@
+# The console plugin's asset server (the console chart's service.yaml). The
+# service-ca operator issues its serving certificate into
+# aibom-console-plugin-cert, and the ConsolePlugin the operator creates points
+# the console here.
+apiVersion: v1
+kind: Service
+metadata:
+  name: aibom-console-plugin
+  annotations:
+    service.beta.openshift.io/serving-cert-secret-name: aibom-console-plugin-cert
+spec:
+  selector:
+    app: aibom-console-plugin
+  ports:
+    - name: 9443-tcp
+      port: 9443
+      targetPort: 9443
+      protocol: TCP

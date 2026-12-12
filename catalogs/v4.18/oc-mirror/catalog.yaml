@@ -28,6 +28,12 @@ name: alpha
 package: oc-mirror
 schema: olm.channel
 ---
+entries:
+- name: oc-mirror.v0.2.0
+name: stable
+package: oc-mirror
+schema: olm.channel
+---
 image: quay.io/community-operator-pipeline-prod/oc-mirror:0.1.10
 name: oc-mirror.v0.1.10
 package: oc-mirror
@@ -2497,5 +2503,281 @@ relatedImages:
 - image: ghcr.io/mariusbertram/oc-mirror-operator-worker@sha256:c033dddecad5bd275fc31332df9fc10f8319180d4cfc979a863975938725c988
   name: oc-mirror-operator-worker-c033dddecad5bd275fc31332df9fc10f8319180d4cfc979a863975938725c988-annotation
 - image: quay.io/community-operator-pipeline-prod/oc-mirror:0.1.9
+  name: ""
+schema: olm.bundle
+---
+image: quay.io/community-operator-pipeline-prod/oc-mirror:0.2.0
+name: oc-mirror.v0.2.0
+package: oc-mirror
+properties:
+- type: olm.gvk
+  value:
+    group: mirror.openshift.io
+    kind: ImageSet
+    version: v1alpha1
+- type: olm.gvk
+  value:
+    group: mirror.openshift.io
+    kind: MirrorExport
+    version: v1alpha1
+- type: olm.gvk
+  value:
+    group: mirror.openshift.io
+    kind: MirrorTarget
+    version: v1alpha1
+- type: olm.package
+  value:
+    packageName: oc-mirror
+    version: 0.2.0
+- type: olm.csv.metadata
+  value:
+    annotations:
+      alm-examples: |-
+        [
+          {
+            "apiVersion": "mirror.openshift.io/v1alpha1",
+            "kind": "ImageSet",
+            "metadata": {
+              "labels": {
+                "app.kubernetes.io/managed-by": "kustomize",
+                "app.kubernetes.io/name": "oc-mirror"
+              },
+              "name": "imageset-sample"
+            },
+            "spec": {
+              "mirror": {
+                "operators": [
+                  {
+                    "catalog": "\u003cregistry\u003e/redhat/redhat-operator-index:v4.14",
+                    "packages": [
+                      {
+                        "name": "web-terminal"
+                      },
+                      {
+                        "channels": [
+                          {
+                            "name": "stable-v1"
+                          }
+                        ],
+                        "name": "cert-manager"
+                      }
+                    ]
+                  }
+                ],
+                "platform": {
+                  "architectures": [
+                    "amd64"
+                  ],
+                  "channels": [
+                    {
+                      "maxVersion": "4.14.35",
+                      "minVersion": "4.14.30",
+                      "name": "stable-4.14",
+                      "shortestPath": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "apiVersion": "mirror.openshift.io/v1alpha1",
+            "kind": "MirrorExport",
+            "metadata": {
+              "labels": {
+                "app.kubernetes.io/managed-by": "kustomize",
+                "app.kubernetes.io/name": "oc-mirror"
+              },
+              "name": "mirrorexport-sample"
+            },
+            "spec": {
+              "destination": {
+                "registry": "registry.example.com/mirror"
+              },
+              "mirror": {
+                "operators": [
+                  {
+                    "catalog": "\u003cregistry\u003e/redhat/redhat-operator-index:v4.14",
+                    "packages": [
+                      {
+                        "name": "web-terminal"
+                      }
+                    ]
+                  }
+                ],
+                "platform": {
+                  "architectures": [
+                    "amd64"
+                  ],
+                  "channels": [
+                    {
+                      "maxVersion": "4.14.35",
+                      "minVersion": "4.14.30",
+                      "name": "stable-4.14",
+                      "shortestPath": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "apiVersion": "mirror.openshift.io/v1alpha1",
+            "kind": "MirrorTarget",
+            "metadata": {
+              "labels": {
+                "app.kubernetes.io/managed-by": "kustomize",
+                "app.kubernetes.io/name": "oc-mirror"
+              },
+              "name": "mirrortarget-sample"
+            },
+            "spec": {
+              "authSecret": "registry-credentials",
+              "imageSets": [
+                "imageset-sample"
+              ],
+              "insecure": false,
+              "registry": "registry.example.com/mirror"
+            }
+          }
+        ]
+      capabilities: Basic Install
+      categories: OpenShift Optional, Integration & Delivery
+      com.redhat.openshift.versions: v4.18-v5.0
+      containerImage: ghcr.io/mariusbertram/oc-mirror-operator-controller@sha256:2a6f05414b27d53df4b89a22e359aaeca1aba57244bfc9c96f4facce8c27caa7
+      createdAt: "2026-12-11T21:53:42Z"
+      description: Mirrors OpenShift releases, operator catalogs, Helm charts and
+        additional images into private registries behind air-gapped or restricted
+        networks, with declarative ImageSets, drift healing and generated IDMS/ITMS
+        resources.
+      oc-mirror-manager-image: ghcr.io/mariusbertram/oc-mirror-operator-manager@sha256:faa95899f9574ca9b09fe4e24edd03bd927922e22e1a1e5a2d7f1c92a6f96154
+      oc-mirror-worker-image: ghcr.io/mariusbertram/oc-mirror-operator-worker@sha256:7a5cd7f0547622029b54e8981bb633afc40900053376849b69ec61f0f1aab4ca
+      operatorframework.io/suggested-namespace: oc-mirror-operator
+      operators.operatorframework.io/builder: operator-sdk-v1.42.3
+      operators.operatorframework.io/project_layout: go.kubebuilder.io/v4
+      repository: https://github.com/mariusbertram/oc-mirror-operator
+      support: Marius Bertram
+    apiServiceDefinitions: {}
+    crdDescriptions:
+      owned:
+      - description: |
+          An ImageSet describes the desired content (release channels, operator
+          catalogs, additional images) to mirror to one or more MirrorTargets.
+        displayName: Image Set
+        kind: ImageSet
+        name: imagesets.mirror.openshift.io
+        version: v1alpha1
+      - description: |
+          A MirrorExport defines a one-shot export of selected release, operator,
+          and additional image content to an external registry.
+        displayName: Mirror Export
+        kind: MirrorExport
+        name: mirrorexports.mirror.openshift.io
+        version: v1alpha1
+      - description: |
+          A MirrorTarget defines a destination registry for one or more ImageSets.
+          It owns the manager Deployment that orchestrates per-image worker pods
+          and exposes aggregated mirroring progress (Total/Mirrored/Pending/Failed).
+        displayName: Mirror Target
+        kind: MirrorTarget
+        name: mirrortargets.mirror.openshift.io
+        version: v1alpha1
+    description: |
+      The oc-mirror operator brings the functionality of the upstream `oc-mirror`
+      plugin to Kubernetes/OpenShift as a fully declarative, in-cluster operator.
+
+      ## Features
+
+      - **Declarative content selection** via `ImageSet` CRs (release channels,
+        operator catalogs, additional images, helm charts).
+      - **Per-target mirroring** via `MirrorTarget` CRs that aggregate one or
+        more ImageSets into a destination registry.
+      - **Live progress aggregation**: TOTAL/MIRRORED/PENDING/FAILED columns on
+        `oc get mirrortarget`.
+      - **Filtered FBC catalog images** built in-cluster from upstream operator
+        indexes.
+      - **Live skip of obsolete images** when ImageSets are reduced while a
+        mirror run is in flight.
+      - **Resource server** that publishes IDMS/ITMS/CatalogSource/ClusterCatalog
+        manifests once an ImageSet is Ready.
+
+      See https://github.com/mariusbertram/oc-mirror-operator for the full
+      architecture, security model, and deployment guide.
+    displayName: oc-mirror Operator
+    installModes:
+    - supported: true
+      type: OwnNamespace
+    - supported: false
+      type: SingleNamespace
+    - supported: false
+      type: MultiNamespace
+    - supported: false
+      type: AllNamespaces
+    keywords:
+    - mirror
+    - ocp
+    - images
+    - operator
+    - catalog
+    - disconnected
+    links:
+    - name: Source Code
+      url: https://github.com/mariusbertram/oc-mirror-operator
+    - name: Documentation
+      url: https://github.com/mariusbertram/oc-mirror-operator/blob/main/README.md
+    maintainers:
+    - email: marius@brtrm.de
+      name: Marius Bertram
+    maturity: alpha
+    minKubeVersion: 1.22.0
+    provider:
+      name: Marius Bertram
+      url: github.com/mariusbertram/oc-mirror-operator
+relatedImages:
+- image: ghcr.io/mariusbertram/oc-mirror-operator-controller@sha256:2a6f05414b27d53df4b89a22e359aaeca1aba57244bfc9c96f4facce8c27caa7
+  name: oc-mirror-operator-controller-2a6f05414b27d53df4b89a22e359aaeca1aba57244bfc9c96f4facce8c27caa7-annotation
+- image: ghcr.io/mariusbertram/oc-mirror-operator-controller@sha256:2a6f05414b27d53df4b89a22e359aaeca1aba57244bfc9c96f4facce8c27caa7
+  name: manager
+- image: ghcr.io/mariusbertram/oc-mirror-operator-manager@sha256:faa95899f9574ca9b09fe4e24edd03bd927922e22e1a1e5a2d7f1c92a6f96154
+  name: oc-mirror-operator-manager-faa95899f9574ca9b09fe4e24edd03bd927922e22e1a1e5a2d7f1c92a6f96154-annotation
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:02d0b1161002f9046ad4a4462d277c0e08e2534331c95fbff2e4537623360f46
+  name: plugin-4-18
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:02d0b1161002f9046ad4a4462d277c0e08e2534331c95fbff2e4537623360f46
+  name: plugin_4_18
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:02d0b1161002f9046ad4a4462d277c0e08e2534331c95fbff2e4537623360f46
+  name: oc-mirror-operator-plugin-02d0b1161002f9046ad4a4462d277c0e08e2534331c95fbff2e4537623360f46-annotation
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:0a92d351c75b311cc5ee309cdd65b40cbf066ded3e698f0f57b5456f9ad5fd1d
+  name: oc-mirror-operator-plugin-0a92d351c75b311cc5ee309cdd65b40cbf066ded3e698f0f57b5456f9ad5fd1d-annotation
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:0a92d351c75b311cc5ee309cdd65b40cbf066ded3e698f0f57b5456f9ad5fd1d
+  name: plugin_4_21
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:0a92d351c75b311cc5ee309cdd65b40cbf066ded3e698f0f57b5456f9ad5fd1d
+  name: plugin-4-21
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:32831fecd1e895a72bbd2c93028f1efdf8496a53845cf6fb5ad523e9b7547012
+  name: plugin-4-22
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:32831fecd1e895a72bbd2c93028f1efdf8496a53845cf6fb5ad523e9b7547012
+  name: plugin_4_22
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:32831fecd1e895a72bbd2c93028f1efdf8496a53845cf6fb5ad523e9b7547012
+  name: oc-mirror-operator-plugin-32831fecd1e895a72bbd2c93028f1efdf8496a53845cf6fb5ad523e9b7547012-annotation
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:5e3efc447b55445a08d85b9b2e4a596b95be3e7f95ff63874b31922921f44308
+  name: oc-mirror-operator-plugin-5e3efc447b55445a08d85b9b2e4a596b95be3e7f95ff63874b31922921f44308-annotation
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:5e3efc447b55445a08d85b9b2e4a596b95be3e7f95ff63874b31922921f44308
+  name: plugin-4-20
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:5e3efc447b55445a08d85b9b2e4a596b95be3e7f95ff63874b31922921f44308
+  name: plugin_4_20
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:8ee2b7befd1dd54826b98a0012e857ab6c85a0e67ae73b4853a3916f569b1c19
+  name: oc-mirror-operator-plugin-8ee2b7befd1dd54826b98a0012e857ab6c85a0e67ae73b4853a3916f569b1c19-annotation
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:8ee2b7befd1dd54826b98a0012e857ab6c85a0e67ae73b4853a3916f569b1c19
+  name: plugin-4-19
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:8ee2b7befd1dd54826b98a0012e857ab6c85a0e67ae73b4853a3916f569b1c19
+  name: plugin_4_19
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:a012a2fec683e53106dcdf0960e5c75840da9a60485fbaed7f749b954972ff7f
+  name: plugin-5-0
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:a012a2fec683e53106dcdf0960e5c75840da9a60485fbaed7f749b954972ff7f
+  name: plugin_5_0
+- image: ghcr.io/mariusbertram/oc-mirror-operator-plugin@sha256:a012a2fec683e53106dcdf0960e5c75840da9a60485fbaed7f749b954972ff7f
+  name: oc-mirror-operator-plugin-a012a2fec683e53106dcdf0960e5c75840da9a60485fbaed7f749b954972ff7f-annotation
+- image: ghcr.io/mariusbertram/oc-mirror-operator-worker@sha256:7a5cd7f0547622029b54e8981bb633afc40900053376849b69ec61f0f1aab4ca
+  name: oc-mirror-operator-worker-7a5cd7f0547622029b54e8981bb633afc40900053376849b69ec61f0f1aab4ca-annotation
+- image: quay.io/community-operator-pipeline-prod/oc-mirror:0.2.0
   name: ""
 schema: olm.bundle

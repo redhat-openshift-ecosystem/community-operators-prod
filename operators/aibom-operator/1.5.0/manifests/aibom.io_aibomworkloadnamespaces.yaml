@@ -1,0 +1,83 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: aibomworkloadnamespaces.aibom.io
+spec:
+  group: aibom.io
+  scope: Namespaced
+  names:
+    kind: AIBOMWorkloadNamespace
+    listKind: AIBOMWorkloadNamespaceList
+    plural: aibomworkloadnamespaces
+    singular: aibomworkloadnamespace
+    shortNames: [aibomns]
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Ready
+          type: string
+          jsonPath: .status.conditions[?(@.type=="Ready")].status
+        - name: Message
+          type: string
+          jsonPath: .status.conditions[?(@.type=="Ready")].message
+          priority: 1
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          description: >-
+            Opts the namespace it's created in into AIBOM collection. The operator
+            labels the namespace aibom.io/enabled=true and creates the scripts
+            ConfigMap, RoleBindings and PodMonitor the webhook needs there.
+            Deleting it opts the namespace out. Its name must be "default".
+          type: object
+          x-kubernetes-validations:
+            - rule: self.metadata.name == 'default'
+              message: an AIBOMWorkloadNamespace must be named "default"
+          properties:
+            apiVersion:
+              type: string
+            kind:
+              type: string
+            metadata:
+              type: object
+            spec:
+              type: object
+              properties:
+                vllmMetrics:
+                  description: >-
+                    Create a PodMonitor that scrapes serving engines' /metrics
+                    (vLLM, TGI, SGLang, LMDeploy) on instrumented pods, for the
+                    AIBOM's inference performance. Needs the Prometheus Operator's
+                    PodMonitor API.
+                  type: boolean
+                  default: true
+            status:
+              type: object
+              properties:
+                conditions:
+                  type: array
+                  x-kubernetes-list-type: map
+                  x-kubernetes-list-map-keys: [type]
+                  items:
+                    type: object
+                    required: [type, status]
+                    properties:
+                      type:
+                        type: string
+                      status:
+                        type: string
+                      reason:
+                        type: string
+                      message:
+                        type: string
+                      observedGeneration:
+                        type: integer
+                      lastTransitionTime:
+                        type: string
+                        format: date-time

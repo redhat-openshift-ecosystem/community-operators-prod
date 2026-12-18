@@ -1,0 +1,16 @@
+# Lets a namespace's admins opt it in and out by managing its
+# AIBOMWorkloadNamespace. OLM also aggregates its own generated role for the
+# CRD into edit, so RBAC alone doesn't keep editors out: the operator's
+# aibom-workload-namespaces admission policy does, by requiring the right to
+# create RoleBindings in the namespace. This role covers OLM versions that
+# don't generate one.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: aibom-workload-namespace-admin
+  labels:
+    rbac.authorization.k8s.io/aggregate-to-admin: "true"
+rules:
+  - apiGroups: ["aibom.io"]
+    resources: ["aibomworkloadnamespaces"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]

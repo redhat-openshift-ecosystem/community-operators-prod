@@ -1,0 +1,34 @@
+# The aibom-webhook chart's aibom-webhook Role (templates/postprocess.yaml):
+# what the watcher does in its own namespace. The operator binds it there with
+# a RoleBinding, since a CSV `permissions` entry would be granted cluster-wide
+# in All namespaces mode. TestBundleSystemClusterRoleMatchesChart keeps the two
+# in step.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: aibom-system-webhook
+rules:
+- apiGroups:
+  - batch
+  resources:
+  - jobs
+  verbs:
+  - create
+  - patch
+  - delete
+- apiGroups:
+  - ''
+  resources:
+  - configmaps
+  verbs:
+  - get
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - create

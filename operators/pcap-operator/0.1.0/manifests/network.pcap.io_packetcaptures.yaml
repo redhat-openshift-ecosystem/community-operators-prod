@@ -1,0 +1,153 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: packetcaptures.network.pcap.io
+spec:
+  group: network.pcap.io
+  names:
+    kind: PacketCapture
+    listKind: PacketCaptureList
+    plural: packetcaptures
+    singular: packetcapture
+    shortNames:
+      - pcap
+      - pcaps
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Phase
+          type: string
+          jsonPath: .status.phase
+        - name: Node
+          type: string
+          jsonPath: .status.nodeName
+        - name: Filename
+          type: string
+          jsonPath: .status.filename
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            apiVersion:
+              type: string
+            kind:
+              type: string
+            metadata:
+              type: object
+            spec:
+              type: object
+              required: [target]
+              properties:
+                target:
+                  type: object
+                  required: [type]
+                  properties:
+                    type:
+                      type: string
+                      enum: [Node, Pod]
+                    nodeName:
+                      type: string
+                    pod:
+                      type: object
+                      properties:
+                        namespace:
+                          type: string
+                        name:
+                          type: string
+                duration:
+                  type: string
+                packetCount:
+                  type: integer
+                  format: int32
+                filter:
+                  type: string
+                interfaces:
+                  type: array
+                  items:
+                    type: string
+                snapLen:
+                  type: integer
+                  format: int32
+                ttlSecondsAfterFinished:
+                  type: integer
+                  format: int32
+            status:
+              type: object
+              properties:
+                phase:
+                  type: string
+                message:
+                  type: string
+                nodeName:
+                  type: string
+                jobName:
+                  type: string
+                filename:
+                  type: string
+                startedAt:
+                  type: string
+                  format: date-time
+                completedAt:
+                  type: string
+                  format: date-time
+                pipeline:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      status:
+                        type: string
+                      message:
+                        type: string
+                      startedAt:
+                        type: string
+                        format: date-time
+                      finishedAt:
+                        type: string
+                        format: date-time
+                artifacts:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      filename:
+                        type: string
+                      sizeBytes:
+                        type: integer
+                        format: int64
+                      downloadURL:
+                        type: string
+                      ready:
+                        type: boolean
+                      scope:
+                        type: string
+                conditions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                      status:
+                        type: string
+                      reason:
+                        type: string
+                      message:
+                        type: string
+                      lastTransitionTime:
+                        type: string
+                        format: date-time
+                      observedGeneration:
+                        type: integer
+                        format: int64

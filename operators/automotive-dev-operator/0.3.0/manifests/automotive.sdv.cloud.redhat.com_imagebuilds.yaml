@@ -1,0 +1,745 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.19.0
+  creationTimestamp: null
+  name: imagebuilds.automotive.sdv.cloud.redhat.com
+spec:
+  group: automotive.sdv.cloud.redhat.com
+  names:
+    kind: ImageBuild
+    listKind: ImageBuildList
+    plural: imagebuilds
+    singular: imagebuild
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ImageBuild is the Schema for the imagebuilds API
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ImageBuildSpec defines the desired state of ImageBuild
+            properties:
+              aib:
+                description: AIB contains automotive-image-builder specific configuration
+                properties:
+                  aibExtraArgs:
+                    description: AIBExtraArgs are extra arguments to pass to automotive-image-builder
+                    items:
+                      type: string
+                    type: array
+                  builderCachePolicy:
+                    default: validate
+                    description: |-
+                      BuilderCachePolicy controls automatic helper freshness checks. Validate checks
+                      resolved inputs online; reuse accepts a cached digest without depsolving.
+                      Cache misses still build online. RebuildBuilder overrides this policy.
+                    enum:
+                    - validate
+                    - reuse
+                    type: string
+                  builderImage:
+                    description: |-
+                      BuilderImage specifies a custom osbuild builder container image
+                      If not specified for bootc builds, one is automatically built and cached
+                    type: string
+                  containerRef:
+                    description: |-
+                      ContainerRef is the reference to an existing bootc container image
+                      Required when mode=disk to create a disk image from an existing container
+                    type: string
+                  customDefs:
+                    description: CustomDefs are custom environment variable definitions
+                      for the build
+                    items:
+                      type: string
+                    type: array
+                  distro:
+                    description: Distro specifies the distribution to build for (e.g.,
+                      "autosd")
+                    type: string
+                  gitSource:
+                    description: GitSource supplies the manifest and files instead
+                      of inline content.
+                    properties:
+                      credentialsSecretRef:
+                        description: CredentialsSecretRef references a kubernetes.io/basic-auth
+                          Secret.
+                        maxLength: 253
+                        type: string
+                      lockfilePath:
+                        description: |-
+                          LockfilePath optionally selects a repository-relative lockfile. When set,
+                          the file must exist in the selected commit.
+                        maxLength: 1024
+                        type: string
+                      manifestPath:
+                        description: ManifestPath is relative to the repository root.
+                        maxLength: 1024
+                        type: string
+                      revision:
+                        description: Revision is a branch, tag, or commit. Empty selects
+                          the remote HEAD.
+                        maxLength: 256
+                        type: string
+                      url:
+                        maxLength: 2048
+                        type: string
+                    required:
+                    - manifestPath
+                    - url
+                    type: object
+                  image:
+                    description: |-
+                      Image specifies the automotive-image-builder container image to use
+                      If not specified, the default from OperatorConfig is used
+                    type: string
+                  inputFilesServer:
+                    description: |-
+                      InputFilesServer indicates if an upload server should be created for local file references
+                      When true, the build waits in "Uploading" phase until files are uploaded
+                    type: boolean
+                  lockfile:
+                    description: Lockfile holds the JSON dependency lock generated
+                      by AIB resolve.
+                    maxLength: 921600
+                    type: string
+                  manifest:
+                    description: Manifest holds the inline AIB manifest YAML content
+                    maxLength: 921600
+                    type: string
+                  manifestFileName:
+                    description: |-
+                      ManifestFileName is the original filename of the manifest, used for naming the file
+                      when writing it to disk before invoking automotive-image-builder
+                    type: string
+                  mode:
+                    default: image
+                    description: Mode specifies the build mode
+                    enum:
+                    - package
+                    - image
+                    - bootc
+                    - disk
+                    type: string
+                  ociRepoImages:
+                    description: |-
+                      OCIRepoImages are OCI image references containing RPM repositories.
+                      Each image is mounted as a read-only volume via ImageVolumeSource in the build pod,
+                      providing RPM repos at file:///extra-repos/oci-repo-N paths.
+                    items:
+                      type: string
+                    maxItems: 1
+                    type: array
+                  rebuildBuilder:
+                    description: RebuildBuilder forces rebuilding the bootc builder
+                      image even if a cached version exists in the registry.
+                    type: boolean
+                  resolveOnly:
+                    description: ResolveOnly generates a dependency lockfile without
+                      assembling an image.
+                    type: boolean
+                  rootPassword:
+                    description: |-
+                      RootPassword is a hashed root password passed to AIB's --root-password flag.
+                      See crypt(5) for supported hash formats.
+                    type: string
+                  target:
+                    description: Target specifies the build target platform (e.g.,
+                      "qemu", "aws")
+                    type: string
+                required:
+                - distro
+                - target
+                type: object
+                x-kubernetes-validations:
+                - message: manifest and lockfile must not exceed 921600 bytes combined
+                  rule: '(has(self.manifest) ? bytes(self.manifest).size() : 0) +
+                    (has(self.lockfile) ? bytes(self.lockfile).size() : 0) <= 921600'
+                - message: Git sources cannot be combined with inline manifest/lockfile,
+                    disk mode, or uploads
+                  rule: '!has(self.gitSource) || ((!has(self.manifest) || bytes(self.manifest).size()
+                    == 0) && (!has(self.lockfile) || bytes(self.lockfile).size() ==
+                    0) && (!has(self.mode) || self.mode != ''disk'') && (!has(self.inputFilesServer)
+                    || !self.inputFilesServer))'
+              architecture:
+                description: Architecture specifies the target architecture (e.g.,
+                  "amd64", "arm64")
+                type: string
+              buildCachePVC:
+                description: |-
+                  BuildCachePVC is the name of a PVC to mount as the osbuild build cache directory.
+                  When set, the build pod mounts this PVC and passes --build-dir to AIB,
+                  enabling osbuild checkpoint reuse and dnf cache persistence across builds.
+                type: string
+              callbackSecretRef:
+                description: CallbackSecretRef holds the endpoint and HMAC key outside
+                  this resource.
+                maxLength: 253
+                type: string
+              export:
+                description: Export contains configuration for exporting build artifacts
+                properties:
+                  artifactName:
+                    description: |-
+                      ArtifactName is the base file name of the exported disk artifact, without
+                      format or compression extensions. Defaults to "<distro>-<target>".
+                      Builds that share an explicit S3 prefix and artifact name overwrite each
+                      other's uploads.
+                    maxLength: 200
+                    pattern: ^[A-Za-z0-9][A-Za-z0-9._@-]*$
+                    type: string
+                  buildDiskImage:
+                    description: BuildDiskImage indicates whether to build a disk
+                      image from the bootc container
+                    type: boolean
+                  compression:
+                    default: gzip
+                    description: Compression specifies the compression algorithm for
+                      artifacts
+                    enum:
+                    - gzip
+                    - xz
+                    type: string
+                  container:
+                    description: Container is the OCI registry URL to push the bootc
+                      container image
+                    type: string
+                  disk:
+                    description: Disk contains configuration for disk image export
+                    properties:
+                      oci:
+                        description: OCI is the registry URL to push the disk image
+                          as an OCI artifact
+                        type: string
+                      s3:
+                        description: S3 contains configuration for pushing to S3-compatible
+                          storage
+                        properties:
+                          bucket:
+                            description: Bucket is the S3 bucket name
+                            type: string
+                          credentialsSecret:
+                            description: |-
+                              CredentialsSecret is the name of a secret containing AWS credentials
+                              Should have keys: access-key-id, secret-access-key
+                              If not provided, the build pod will use IAM role or environment credentials, allows users to grant write access
+                              to the operator AWS IAM User + Role, instead of providing credentials with every request.
+                            type: string
+                          endpoint:
+                            description: |-
+                              Endpoint is the S3 endpoint URL (for MinIO, Ceph, etc.)
+                              Leave empty for AWS S3
+                            type: string
+                          insecureSkipTLSVerify:
+                            description: |-
+                              InsecureSkipTLSVerify disables TLS certificate verification for the S3 endpoint.
+                              Only relevant when Endpoint is set. When false (default), the operator's
+                              trusted CA bundle is used to verify the endpoint certificate.
+                            type: boolean
+                          prefix:
+                            description: |-
+                              Prefix is the S3 key prefix (path within bucket)
+                              Defaults to "builds/<build-name>" if not specified
+                            type: string
+                          region:
+                            default: us-east-1
+                            description: Region is the S3 region
+                            type: string
+                        required:
+                        - bucket
+                        type: object
+                    type: object
+                  format:
+                    description: |-
+                      Format specifies the disk image output format (e.g., raw, qcow2, simg, or any AIB-supported format).
+                      When omitted, the controller resolves the format from the aib-target-defaults ConfigMap,
+                      falling back to qcow2 if no target default is configured.
+                    type: string
+                  useServiceAccountAuth:
+                    description: |-
+                      UseServiceAccountAuth indicates the build should authenticate to the registry
+                      using a service account token instead of explicit credentials
+                    type: boolean
+                type: object
+              externalId:
+                maxLength: 512
+                type: string
+              flash:
+                description: Flash contains configuration for flashing the built image
+                  to hardware via Jumpstarter
+                properties:
+                  clientConfigSecretRef:
+                    description: |-
+                      ClientConfigSecretRef is the name of the secret containing the Jumpstarter client config
+                      The secret should have a key "client.yaml" with the config contents
+                      If set, flash is enabled automatically
+                    type: string
+                  exporterSelector:
+                    description: |-
+                      ExporterSelector overrides the exporter selector from OperatorConfig target mappings
+                      When set, the target-based lookup is skipped entirely
+                    type: string
+                  flashCmd:
+                    description: FlashCmd overrides the flash command from OperatorConfig
+                      target mappings
+                    type: string
+                  leaseDuration:
+                    default: "03:00:00"
+                    description: LeaseDuration is the duration for the device lease
+                      in HH:MM:SS format
+                    type: string
+                  leaseName:
+                    description: |-
+                      LeaseName is an existing Jumpstarter lease name to use instead of creating a new one
+                      Mutually exclusive with LeaseDuration
+                    type: string
+                  leaseTags:
+                    description: LeaseTags are additional key=value tags for the Jumpstarter
+                      lease (comma-separated)
+                    type: string
+                type: object
+              pushSecretRef:
+                description: |-
+                  PushSecretRef is the name of the kubernetes.io/dockerconfigjson secret the
+                  export.disk.oci push authenticates with. It is separate from SecretRef because
+                  the disk can go to a different registry than the container (for example the
+                  internal registry while export.container is external).
+                type: string
+              reproducible:
+                description: |-
+                  Reproducible enables full build provenance: saves RPMs, AIB manifest and lockfile,
+                  and task bundle ref as OCI referrers for future reproduction.
+                  Requires SecureBuild to be true for task bundle pinning.
+                type: boolean
+              restoreSourcesRef:
+                description: |-
+                  RestoreSourcesRef is the OCI image reference from a prior reproducible build.
+                  The build pod will pull the sources archive (OCI referrer) attached to this
+                  image and pre-populate the osbuild store, ensuring identical RPM inputs.
+                type: string
+              runtimeClassName:
+                description: RuntimeClassName specifies the runtime class to use for
+                  the build pod
+                type: string
+              secretRef:
+                description: |-
+                  SecretRef is the name of the secret with the registry credentials the build task
+                  uses, such as for the export.container push. Unless useServiceAccountAuth is set,
+                  flash also pulls export.disk.oci with it, so a disk export requires it.
+                  The secret should contain keys like REGISTRY_AUTH_FILE for authentication
+                type: string
+              secureBuild:
+                description: |-
+                  SecureBuild enables supply chain security for this build.
+                  When true, pipeline tasks are resolved from the signed Tekton Bundle
+                  specified in TaskBundleRef instead of cluster-installed tasks.
+                type: boolean
+              storageClass:
+                description: StorageClass is the name of the storage class to use
+                  for the build PVC
+                type: string
+              taskBundleRef:
+                description: |-
+                  TaskBundleRef is the digest-pinned OCI reference to the Tekton Bundle
+                  used for this build. Set automatically by the Build API from the
+                  OperatorConfig at request time to prevent TOCTOU races.
+                type: string
+              ttl:
+                description: |-
+                  TTL is the time-to-live for this build. After this duration past its
+                  completion, the build transitions to the Expired phase and its resources
+                  (PipelineRuns, TaskRuns, PVCs, registry images) are cleaned up.
+                  The ImageBuild CR itself is preserved. In-progress builds never expire.
+                  Uses Go duration format (e.g. "24h", "72h", "168h").
+                  Empty uses the OperatorConfig default. Set to "0" to disable expiry.
+                type: string
+              workspace:
+                description: |-
+                  Workspace is the name of the Workspace CR this build belongs to.
+                  When set, the controller writes the acquired lease back to the workspace
+                  on completion so subsequent builds can reuse it.
+                type: string
+            type: object
+            x-kubernetes-validations:
+            - message: reproducible builds require secureBuild to be true
+              rule: '!has(self.reproducible) || !self.reproducible || self.secureBuild'
+            - message: secure builds require digest-pinned OCI repository images
+              rule: '!has(self.secureBuild) || !self.secureBuild || !has(self.aib)
+                || !has(self.aib.ociRepoImages) || self.aib.ociRepoImages.all(ref,
+                ref.matches(''^.+@sha256:[a-fA-F0-9]{64}$''))'
+            - message: pushSecretRef is required when export.disk.oci is set
+              rule: '!(has(self.export) && has(self.export.disk) && has(self.export.disk.oci)
+                && size(self.export.disk.oci) > 0) || (has(self.pushSecretRef) &&
+                size(self.pushSecretRef) > 0)'
+            - message: secretRef is required when export.disk.oci is set (unless useServiceAccountAuth
+                is true)
+              rule: '!(has(self.export) && has(self.export.disk) && has(self.export.disk.oci)
+                && size(self.export.disk.oci) > 0) || (has(self.secretRef) && size(self.secretRef)
+                > 0) || (has(self.export) && has(self.export.useServiceAccountAuth)
+                && self.export.useServiceAccountAuth)'
+            - message: secretRef is required when export.container is set (unless
+                useServiceAccountAuth is true)
+              rule: '!(has(self.export) && has(self.export.container) && size(self.export.container)
+                > 0) || (has(self.secretRef) && size(self.secretRef) > 0) || (has(self.export)
+                && has(self.export.useServiceAccountAuth) && self.export.useServiceAccountAuth)'
+            - message: Git sources cannot be combined with workspace or build cache
+                PVC
+              rule: '!has(self.aib) || !has(self.aib.gitSource) || ((!has(self.workspace)
+                || size(self.workspace) == 0) && (!has(self.buildCachePVC) || size(self.buildCachePVC)
+                == 0))'
+          status:
+            description: ImageBuildStatus defines the observed state of ImageBuild
+            properties:
+              aibImageUsed:
+                description: AIBImageUsed is the automotive-image-builder container
+                  image that was used for the build
+                type: string
+              artifacts:
+                items:
+                  description: ArtifactStatus describes an output actually published
+                    by a build stage.
+                  properties:
+                    digest:
+                      description: Digest is the OCI digest or a checksum of uploaded
+                        bytes, never an S3 ETag.
+                      pattern: ^sha256:[a-f0-9]{64}$
+                      type: string
+                    kind:
+                      enum:
+                      - container
+                      - disk
+                      - s3
+                      type: string
+                    url:
+                      maxLength: 2048
+                      minLength: 1
+                      type: string
+                  required:
+                  - kind
+                  - url
+                  type: object
+                maxItems: 64
+                type: array
+              builderImageUsed:
+                description: |-
+                  BuilderImageUsed is the osbuild builder container image that was used for the build
+                  This is particularly useful for bootc builds where the builder may be auto-generated
+                type: string
+              completionTime:
+                description: CompletionTime is when the build finished
+                format: date-time
+                type: string
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the ImageBuild's state
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+              cost:
+                description: |-
+                  Cost records what the build step consumed, even if a later push or flash
+                  stage fails. Check Phase for the overall build outcome.
+                properties:
+                  artifactBytes:
+                    description: |-
+                      ArtifactBytes is the compressed size of the exported artifact as published:
+                      the disk image when one was built, otherwise the container image. It is
+                      not the number of bytes written to a device.
+                    format: int64
+                    minimum: 0
+                    type: integer
+                  downloadedBytes:
+                    description: DownloadedBytes is the number of bytes the build
+                      pod received over the network.
+                    format: int64
+                    minimum: 0
+                    type: integer
+                  peakWorkspaceBytes:
+                    description: PeakWorkspaceBytes is the peak used space on the
+                      build workspace volume.
+                    format: int64
+                    minimum: 0
+                    type: integer
+                type: object
+              discoveredCommit:
+                description: DiscoveredCommit pins the revision found before the workspace
+                  PVC is used.
+                type: string
+              discoveredTarget:
+                description: DiscoveredTarget is the manifest target found at DiscoveredCommit.
+                type: string
+              expiresAt:
+                description: |-
+                  ExpiresAt is when this build will transition to the Expired phase
+                  and have its associated resources cleaned up. The ImageBuild CR itself
+                  is preserved. Nil if expiry is disabled (TTL "0", no-expire annotation,
+                  or workspace build).
+                format: date-time
+                type: string
+              flash:
+                description: FlashOutcomeStatus excludes device credentials and command
+                  configuration.
+                properties:
+                  enabled:
+                    type: boolean
+                  leaseId:
+                    maxLength: 253
+                    type: string
+                  message:
+                    maxLength: 1024
+                    type: string
+                  replacedWorkspaceLease:
+                    description: |-
+                      ReplacedWorkspaceLease is the lease the build's workspace held when the
+                      build started, set when the flash ran on another lease. A completed build
+                      moves the workspace to LeaseID and leaves this lease as it was.
+                    maxLength: 253
+                    type: string
+                  state:
+                    enum:
+                    - NotStarted
+                    - Running
+                    - Succeeded
+                    - Failed
+                    - Cancelled
+                    type: string
+                required:
+                - enabled
+                - state
+                type: object
+              leaseId:
+                description: LeaseID is the Jumpstarter lease ID acquired during flash
+                type: string
+              message:
+                description: Message provides more detail about the current phase
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the most recent generation observed
+                  by the controller.
+                format: int64
+                type: integer
+              ociRepoImagesUsed:
+                description: |-
+                  OCIRepoImagesUsed contains the RPM repository references used for the build.
+                  Node-reported image references replace the spec references when available.
+                items:
+                  type: string
+                type: array
+              phase:
+                description: Phase represents the current phase of the build
+                enum:
+                - Pending
+                - Uploading
+                - Building
+                - Completed
+                - Failed
+                - Cancelled
+                - Expired
+                type: string
+              pipelineRunName:
+                description: PipelineRunName is the name of the active PipelineRun
+                  for this build
+                type: string
+              previousPhase:
+                description: |-
+                  PreviousPhase is the phase the build was in before transitioning to Expired.
+                  Used to determine whether an expired build originally succeeded or failed.
+                type: string
+              pvcName:
+                description: PVCName is the name of the PVC where the artifact is
+                  stored
+                type: string
+              resolvedExportFormat:
+                description: |-
+                  ResolvedExportFormat is the export format resolved at build creation time.
+                  Persisted so the push task uses the same format even if the
+                  aib-target-defaults ConfigMap changes between build and push.
+                type: string
+              sourceCommit:
+                description: SourceCommit pins the checkout for this build and any
+                  execution retries.
+                type: string
+              sourceTaskRunName:
+                description: SourceTaskRunName identifies the source preparation execution.
+                type: string
+              startTime:
+                description: StartTime is when the build started
+                format: date-time
+                type: string
+              terminalResult:
+                description: BuildTerminalResult remains unchanged when the display
+                  phase later becomes Expired.
+                properties:
+                  artifacts:
+                    items:
+                      description: ArtifactStatus describes an output actually published
+                        by a build stage.
+                      properties:
+                        digest:
+                          description: Digest is the OCI digest or a checksum of uploaded
+                            bytes, never an S3 ETag.
+                          pattern: ^sha256:[a-f0-9]{64}$
+                          type: string
+                        kind:
+                          enum:
+                          - container
+                          - disk
+                          - s3
+                          type: string
+                        url:
+                          maxLength: 2048
+                          minLength: 1
+                          type: string
+                      required:
+                      - kind
+                      - url
+                      type: object
+                    maxItems: 64
+                    type: array
+                  completedAt:
+                    format: date-time
+                    type: string
+                  flash:
+                    description: FlashOutcomeStatus excludes device credentials and
+                      command configuration.
+                    properties:
+                      enabled:
+                        type: boolean
+                      leaseId:
+                        maxLength: 253
+                        type: string
+                      message:
+                        maxLength: 1024
+                        type: string
+                      replacedWorkspaceLease:
+                        description: |-
+                          ReplacedWorkspaceLease is the lease the build's workspace held when the
+                          build started, set when the flash ran on another lease. A completed build
+                          moves the workspace to LeaseID and leaves this lease as it was.
+                        maxLength: 253
+                        type: string
+                      state:
+                        enum:
+                        - NotStarted
+                        - Running
+                        - Succeeded
+                        - Failed
+                        - Cancelled
+                        type: string
+                    required:
+                    - enabled
+                    - state
+                    type: object
+                  message:
+                    maxLength: 1024
+                    type: string
+                  phase:
+                    enum:
+                    - Completed
+                    - Failed
+                    - Cancelled
+                    type: string
+                  startedAt:
+                    format: date-time
+                    type: string
+                required:
+                - completedAt
+                - message
+                - phase
+                type: object
+                x-kubernetes-validations:
+                - message: terminal result is immutable
+                  rule: self == oldSelf
+            type: object
+            x-kubernetes-validations:
+            - message: terminal result cannot be removed
+              rule: '!has(oldSelf.terminalResult) || has(self.terminalResult)'
+        type: object
+        x-kubernetes-validations:
+        - message: gitSource is immutable
+          rule: (has(self.spec) && has(self.spec.aib) && has(self.spec.aib.gitSource))
+            == (has(oldSelf.spec) && has(oldSelf.spec.aib) && has(oldSelf.spec.aib.gitSource))
+            && (!(has(self.spec) && has(self.spec.aib) && has(self.spec.aib.gitSource))
+            || self.spec.aib.gitSource == oldSelf.spec.aib.gitSource)
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ""
+    plural: ""
+  conditions: null
+  storedVersions: null

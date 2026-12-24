@@ -96,11 +96,11 @@ spec:
   installModes:
   - supported: true
     type: OwnNamespace
-  - supported: false
+  - supported: true
     type: SingleNamespace
   - supported: false
     type: MultiNamespace
-  - supported: false
+  - supported: true
     type: AllNamespaces
   deploymentStrategy: deployment
   install:
@@ -186,10 +186,9 @@ spec:
                 matchLabelKeys:
                 - pod-template-hash
                 maxSkew: 1
-                minDomains: 2
                 nodeTaintsPolicy: Honor
                 topologyKey: kubernetes.io/hostname
-                whenUnsatisfiable: DoNotSchedule
+                whenUnsatisfiable: ScheduleAnyway
         label: *id001
       - name: csi-controller-plugin
         spec:
@@ -387,10 +386,9 @@ spec:
                 matchLabelKeys:
                 - pod-template-hash
                 maxSkew: 1
-                minDomains: 2
                 nodeTaintsPolicy: Honor
                 topologyKey: kubernetes.io/hostname
-                whenUnsatisfiable: DoNotSchedule
+                whenUnsatisfiable: ScheduleAnyway
               volumes:
               - emptyDir: {}
                 name: socket-dir
@@ -864,6 +862,14 @@ spec:
           - thinpoollvs
           - linearlvs
           - nbdexports
+          verbs:
+          - get
+          - list
+          - watch
+        - apiGroups:
+          - ''
+          resources:
+          - namespaces
           verbs:
           - get
           - list

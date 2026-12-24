@@ -31,7 +31,7 @@ metadata:
     categories: Storage
     certified: 'false'
     containerImage: ghcr.io/kubusan-csi/kubusan:v0.25.10
-    createdAt: '2026-12-21T20:58:01Z'
+    createdAt: '2026-12-23T16:39:39Z'
     description: KubuSAN CSI turns a shared SAN LUN into a pool of LVM-backed
       Kubernetes volumes with thin provisioning, snapshots and NBD multi-node
       access.
@@ -96,11 +96,11 @@ spec:
   installModes:
   - supported: true
     type: OwnNamespace
-  - supported: true
+  - supported: false
     type: SingleNamespace
   - supported: false
     type: MultiNamespace
-  - supported: true
+  - supported: false
     type: AllNamespaces
   deploymentStrategy: deployment
   install:
@@ -868,14 +868,6 @@ spec:
           - watch
         - apiGroups:
           - ''
-          resources:
-          - namespaces
-          verbs:
-          - get
-          - list
-          - watch
-        - apiGroups:
-          - ''
           resourceNames:
           - kubusan-system
           - kubusan-storage
@@ -884,6 +876,12 @@ spec:
           verbs:
           - get
           - patch
+        - apiGroups:
+          - ''
+          resources:
+          - namespaces
+          verbs:
+          - get
         - apiGroups:
           - ''
           resources:
